@@ -12,7 +12,7 @@ public class Framework {
     //para inicializar el framework leyendo el archivo de configuración
     public void iniciar(String configPath) {
         Properties prop = new Properties();
-        
+
         //use getResourcesAsStream para usar los recursos del ide
         try (java.io.InputStream input = Framework.class.getClassLoader().getResourceAsStream(configPath)) {
             if (input == null) {
@@ -52,38 +52,79 @@ public class Framework {
 
     private void bucleMenu() {
         Scanner scanner = new Scanner(System.in);
-        boolean salir = false;
 
-        while (!salir) {
-            System.out.println("Bienvenido, estas son sus opciones:");
-            int i = 1;
-            for (Accion accion : accionesCargadas) {
-                System.out.println(i + ". " + accion.nombreItemMenu() + " (" + accion.descripcionItemMenu() + ")");
-                i++;
+        //colores
+        String RESET = "\u001B[0m";
+        String AZUL_NEON = "\u001B[36m";
+        String VERDE = "\u001B[32m";
+        String AMARILLO = "\u001B[33m";
+        String ROJO = "\u001B[31m";
+        String ENFASIS = "\u001B[1m";
+
+        while (true) {
+            // limpia la pantalla visualmente en la consola
+            System.out.print("\033[H\033[2J");
+            System.out.flush();
+
+            System.out.println(AZUL_NEON + "==================================================" + RESET);
+            System.out.println(AZUL_NEON + "||" + ENFASIS + "         FRAMEWORK V1.1 - MENÚ MODERNO          " + RESET + AZUL_NEON + "||" + RESET);
+            System.out.println(AZUL_NEON + "==================================================" + RESET);
+            System.out.println(" Seleccione una opción utilizando el número:\n");
+
+            // Listamos las opciones del cliente con colores
+            for (int i = 0; i < accionesCargadas.size(); i++) {
+                Accion accion = accionesCargadas.get(i);
+                System.out.println("  " + VERDE + "[" + (i + 1) + "]" + RESET + ENFASIS + " " + accion.nombreItemMenu() + RESET);
+                System.out.println("      " + AMARILLO + "→ " + accion.descripcionItemMenu() + RESET);
+                System.out.println();
             }
-            System.out.println(i + ". Salir");
-            System.out.print("Ingrese su opción: ");
+
+            // Opción de salir
+            System.out.println("  " + ROJO + "[0] Salir del programa" + RESET);
+            System.out.println(AZUL_NEON + "==================================================" + RESET);
+            System.out.print(ENFASIS + "Opción ingresar > " + RESET);
+
+            String entrada = scanner.nextLine();
 
             try {
-                int opcion = Integer.parseInt(scanner.nextLine());
+                int opcion = Integer.parseInt(entrada);
 
-                if (opcion == i) {
-                    //si elige salir
-                    salir = true;
-                    System.out.println("Programa terminado.");
-                } else if (opcion > 0 && opcion <= accionesCargadas.size()) {
-                    Accion accionSeleccionada = accionesCargadas.get(opcion - 1);
-                    try {
-                        accionSeleccionada.ejecutar();
-                        System.out.println("Ejecución finalizada correctamente.");
-                    } catch (Exception e) {
-                        System.out.println("Hubo un error al ejecutar la acción.");
-                    }
-                } else {
-                    System.out.println("Opción inválida. Intente de nuevo.");
+                if (opcion == 0) {
+                    System.out.println("\n" + ROJO + "Programa terminado de forma segura." + RESET);
+                    break;
                 }
+
+                int indexAccion = opcion - 1;
+                if (indexAccion >= 0 && indexAccion < accionesCargadas.size()) {
+                    Accion accionSeleccionada = accionesCargadas.get(indexAccion);
+
+                    System.out.println("\n" + AZUL_NEON + "--------------------------------------------------" + RESET);
+                    System.out.println(VERDE + "Ejecutando: " + accionSeleccionada.nombreItemMenu() + RESET);
+                    System.out.println(AZUL_NEON + "--------------------------------------------------" + RESET);
+
+                    // Ejecuta la lógica del cliente
+                    accionSeleccionada.ejecutar();
+
+                    System.out.println(AZUL_NEON + "--------------------------------------------------" + RESET);
+                    System.out.print(AMARILLO + "Presione ENTER para volver al menú..." + RESET);
+                    scanner.nextLine();
+                } else {
+                    System.out.println("\n" + ROJO + "[!] Opción inválida. Intente de nuevo." + RESET);
+                    Thread.sleep(1500);
+                }
+
             } catch (NumberFormatException e) {
-                System.out.println("Por favor, ingrese un número válido.");
+                System.out.println("\n" + ROJO + "[!] Por favor, ingrese un número válido." + RESET);
+                try {
+                    Thread.sleep(1500);
+                } catch (Exception ignored) {
+                }
+            } catch (Exception e) {
+                System.out.println("\n" + ROJO + "[!] Error al ejecutar la acción: " + e.getMessage() + RESET);
+                try {
+                    Thread.sleep(2000);
+                } catch (Exception ignored) {
+                }
             }
         }
     }
